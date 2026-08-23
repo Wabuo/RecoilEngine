@@ -1386,6 +1386,10 @@ bool CUnitDrawerGLSL::ShowUnitBuildSquare(const BuildInfo& buildInfo, const std:
 
 	uint64_t hashKey = spring::LiteHash(pos);
 	hashKey = spring::hash_combine(spring::LiteHash(buildInfo.buildFacing), hashKey);
+	// NOTE: the unitDef MUST be part of the key: different buildings can snap to the
+	// same position+facing while having different footprints, and a shared cache entry
+	// would return a wrongly-sized statuses buffer (OOB in the draw loop below).
+	hashKey = spring::hash_combine(spring::LiteHash(buildInfo.def->id), hashKey);
 
 	static constexpr int CACHE_VALIDITY_PERIOD = GAME_SPEED / 5;
 	std::erase_if(buildCache, [](const BuildCache& bc) {
