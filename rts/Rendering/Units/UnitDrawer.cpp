@@ -52,6 +52,7 @@
 #include "System/SpringMath.h"
 #include "System/HashSpec.h"
 #include "System/SpringHash.h"
+#include "System/Log/ILog.h"
 
 #include "System/Threading/ThreadPool.h"
 
@@ -1463,6 +1464,11 @@ bool CUnitDrawerGLSL::ShowUnitBuildSquare(const BuildInfo& buildInfo, const std:
 	const int numZ = buildInfo.GetZSize();
 	const int sx1 = int(pos.x / SQUARE_SIZE) - (numX >> 1);
 	const int sz1 = int(pos.z / SQUARE_SIZE) - (numZ >> 1);
+
+	if ((int)statuses.size() < numX * numZ) {
+		LOG_L(L_ERROR, "[CUnitDrawerGLSL::%s] statuses.size=%d smaller than %dx%d footprint (def %s) - stale buildCache entry?"
+			, __func__, (int)statuses.size(), numX, numZ, buildInfo.def->name.c_str());
+	}
 
 	for (int zi = 0; zi < numZ; zi++) {
 		for (int xi = 0; xi < numX; xi++) {
